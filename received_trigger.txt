@@ -1,0 +1,31 @@
+create or replace trigger archive_prd
+before delete
+on produit
+for each row
+begin
+insert into archive_prd values(:old.idprd,:old.lib,null,:old.qt,null,user,sysdate,'D',sys_context('userenv','host'));
+end;
+/
+
+
+**********************
+
+create or replace trigger arch_prd
+before delete or update or insert
+on produit
+for each row
+begin
+if deleting then 
+  insert into archive_prd
+values( :old.idprd, :old.lib,null, :old.qt,null,user,sysdate,’D’,sys_context(‘userenv’,’host’ ));
+end if ;
+if inserting then
+  insert into archive_prd
+values( :new.idprd,null, :new.lib,null, :new.qt,user,sysdate,’I’,sys_context(‘userenv’,’host’)) ;
+end if ;
+if updating then
+  insert into archive_prd
+values(:old.idprd, :old.lib, :new.idprd, :new.lib, :new.qt,user,sysdate,’U’,sys_context(‘userenv’,’host’)) ;
+end if ;
+end ;
+/
